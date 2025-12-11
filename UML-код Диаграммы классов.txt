@@ -1,0 +1,82 @@
+@startuml
+title Упрощенная диаграмма классов "Доставка еды"
+
+class User {
+  - id: String
+  - name: String
+  - email: String
+  + login(): boolean
+  + logout(): void
+}
+
+class Customer {
+  - addresses: List<Address>
+  - paymentMethods: List<String>
+  + placeOrder(): Order
+  + trackOrder(): String
+}
+
+class Restaurant {
+  - name: String
+  - menu: List<MenuItem>
+  - rating: float
+  + acceptOrder(): boolean
+  + updateMenu(): void
+}
+
+class Courier {
+  - status: String
+  - location: String
+  - rating: float
+  + acceptDelivery(): boolean
+  + updateLocation(): void
+}
+
+class Order {
+  - id: String
+  - items: List<OrderItem>
+  - total: float
+  - status: String
+  + calculateTotal(): float
+  + updateStatus(): void
+}
+
+class MenuItem {
+  - name: String
+  - price: float
+  - description: String
+  + getPrice(): float
+}
+
+class Payment {
+  - amount: float
+  - method: String
+  - status: String
+  + process(): boolean
+}
+
+' Наследование
+User <|-- Customer
+User <|-- Courier
+
+' Ассоциации
+Customer "1" --> "*" Order
+Order "1" --> "1" Restaurant
+Order "1" --> "0..1" Courier
+Order "1" --> "1" Payment
+Restaurant "1" --> "*" MenuItem
+Order "*" --> "*" MenuItem
+
+note bottom of Order
+  Статусы заказа:
+  NEW -> CONFIRMED -> PREPARING ->
+  READY -> IN_DELIVERY -> DELIVERED
+end note
+
+note right of Restaurant
+  Доступное время:
+  10:00-23:00
+  Минимальный заказ: 300 руб
+end note
+
+@enduml
